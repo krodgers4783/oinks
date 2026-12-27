@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Gabriel's Oinks</title>
+<meta name="claude:search" content="A virtual pet game for kids about pigs called Oinks. Design up to twelve pigs with colors, patterns, faces and hats, then feed them, play with them and freshen up their mud to earn coins. Includes a daily fact book, short lessons with quizzes and badges, and a shop for hats and farm decorations. Bright illustrated farm, a bit like a digital pet or dress-up doll.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oinks"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8e2f2a">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#8e2f2a;--ink:#3c1f1c;--pale:#ffe9ec;--pink:#ff8fa9;--gold:#ffc53d;--mid:#137a83}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:500 17px/1.45 Grandstander,"Chalkboard SE","Comic Sans MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800}h2{font-size:30px}h3{font-size:20px}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+header h1{font-size:25px}
+.coins{display:flex;align-items:center;gap:7px;background:var(--gold);color:var(--ink);border-radius:99px;padding:5px 14px 5px 7px;font-weight:800}
+.coins i,.price i{width:22px;height:22px;border-radius:50%;background:#fff0b8;border:3px solid #d98a00;display:inline-block}
+main{flex:1;min-height:0;overflow:hidden;background:var(--pale)}
+section{height:100%;display:none}section.on{display:block}
+.page{overflow-y:auto;-webkit-overflow-scrolling:touch}.in{max-width:900px;margin:auto;padding:22px 16px 34px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;color:#fff;border-radius:16px;padding:6px 0 4px;font-weight:700;font-size:15px;display:grid;justify-items:center;gap:1px;min-height:54px}
+nav button[aria-current=true]{background:var(--pink);color:var(--ink)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn{background:var(--pink);font-weight:800;border-radius:16px;padding:11px 20px;min-height:48px;box-shadow:0 4px 0 #d65f7f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d65f7f}
+.btn.b{background:#fff;box-shadow:0 4px 0 #f0b9c3}.btn:disabled{opacity:.5;cursor:default}
+#toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translate(-50%,-30px);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9;width:max-content;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:26px;padding:24px;max-width:min(440px,90vw);color:var(--ink);background:#fff;text-align:center}dialog::backdrop{background:#3c1f1ccc}
+dialog p{margin:10px 0 18px}.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<header><h1>Gabriel's Oinks</h1><div class="coins" aria-label="Coins"><i></i><span id="coins">0</span></div></header>
+<main>
+<style>
+#tank.on{display:flex;flex-direction:column}
+#water{position:relative;flex:1;overflow:hidden;background:#74c6f2}
+#water>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.deco{position:absolute;pointer-events:none}.deco svg{display:block;width:100%;overflow:visible}
+.ax{position:absolute;width:clamp(92px,17vw,160px);background:none;padding:0;transition:left 5s ease-in-out,top 5s ease-in-out}
+.ax svg{display:block;width:100%;overflow:visible;animation:bob 3s ease-in-out infinite alternate}
+.ax .f{display:block}.ax.flip .f{transform:scaleX(-1)}
+.ax b{display:table;margin:-4px auto 0;padding:1px 11px;border-radius:99px;font-size:15px;background:#ffffffd9}
+.ax.sel b{background:var(--gold)}.ax.hop .f{animation:hop .5s 2}
+@keyframes bob{to{transform:translateY(7px)}}@keyframes hop{50%{translate:0 -20px;rotate:-6deg}}
+.bub{position:absolute;bottom:-20px;border-radius:50%;border:2px solid #ffffffa0;background:#ffffff30;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh)}}
+.fx{position:absolute;z-index:1600;pointer-events:none;width:34px;animation:fx 1.3s ease-out forwards}
+@keyframes fx{0%{opacity:0;transform:translateY(var(--a))}25%{opacity:1}100%{opacity:0;transform:translateY(var(--b))}}
+#murk{position:absolute;z-index:1500;inset:0;background:#c9964a;pointer-events:none;opacity:0;transition:opacity .8s}
+#card{background:#fff;padding:12px 16px 14px}#card>div{max-width:760px;margin:auto}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px}.who p{font-size:15px}
+.link{background:var(--pale);border-radius:12px;padding:8px 13px;min-height:44px;font-weight:700;font-size:15px}
+.all{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.care{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.care button{background:var(--pink);border-radius:16px;padding:9px 10px 11px;font-weight:800;box-shadow:0 4px 0 #d65f7f}.care button:active{transform:translateY(3px);box-shadow:none}
+.bar{display:block;height:10px;background:#ffffff90;border-radius:9px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .5s}
+#empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:20px}
+</style>
+<section id="tank"><div id="water"></div><div id="card"></div></section>
+<style>
+#build .prev{background:linear-gradient(#a9dcf5 55%,#86c765 55%);border-radius:28px;display:grid;place-items:center;padding:10px;position:sticky;top:0;z-index:2}
+#pv svg{width:min(320px,62vw,38vh);display:block;overflow:visible}
+#build h3{margin:20px 0 9px}.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{min-height:48px;border-radius:15px;background:#fff;padding:8px 15px;font-weight:700;border:4px solid transparent}
+.sw .c{width:50px;height:50px;border-radius:50%;padding:0;border-color:#fff}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+#nm{width:100%;max-width:340px;border:0;border-radius:15px;padding:12px 16px;font-size:19px;font-weight:700;background:#fff}
+#bt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+</style>
+<section id="build" class="page"><div class="in"><div id="bt"></div><div class="prev"><div id="pv"></div></div>
+<h3><label for="nm">Name</label></h3><input id="nm" maxlength="14" autocomplete="off" placeholder="What's its name?"><div id="opts"></div><div class="row" id="bs" style="margin-top:26px"></div></div></section>
+<style>
+#school h3{margin-bottom:3px}.fact{background:var(--gold);border-radius:26px;padding:22px;margin:16px 0 28px}.fact p{font-size:21px;line-height:1.35;font-weight:700;margin:8px 0 14px}
+.ls{display:grid;gap:12px;margin:14px 0 28px}.ls button{display:flex;align-items:center;gap:15px;text-align:left;background:#fff;border-radius:22px;padding:13px 17px}.ls svg{width:58px;flex:none}
+.ls span{font-size:15px}.book{display:grid;gap:8px;margin-top:12px;padding:0;list-style:none}.book li{background:#fff;border-radius:16px;padding:12px 16px}
+#q{background:#fff;border-radius:26px;padding:24px;margin-top:16px}#q p{font-size:21px;line-height:1.4;margin:12px 0 20px}
+.ans{display:grid;gap:10px;margin-bottom:16px}.ans button{background:var(--pale);border-radius:16px;padding:14px 17px;text-align:left;font-weight:700;min-height:52px}
+.ans .ok{background:#a9e79b}.ans .no{background:#ffd0bd}
+</style>
+<section id="school" class="page"><div class="in"></div></section>
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin:14px 0 28px}
+.shop div{background:#fff;border-radius:22px;padding:13px;text-align:center;display:grid;gap:8px;justify-items:center;font-weight:700}
+.shop svg{height:92px;width:100%;overflow:visible}.shop button{width:100%;padding:8px}.price{display:inline-flex;align-items:center;gap:6px}
+</style>
+<section id="shop" class="page"><div class="in"></div></section>
+</main><nav id="nav"></nav></div><div id="toast" role="status"></div><dialog id="dlg"></dialog>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pick=a=>a[Math.random()*a.length|0];
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const BODY=[['Pink','#ffc0cf'],['Ginger','#cf7a48'],['Black','#4a4249'],['White','#fbf3ee'],['Gold','#ffd27a'],['Lilac','#cdb2f2'],['Sky','#9bd4f5'],['Mint','#a5e6c0'],['Peach','#ffb48a']];
+const GILL=[['Rosy','#ef6f93'],['Coral','#ff7f5c'],['Plum','#9a5bb5'],['Blue','#4a90dd'],['Marigold','#f5a300'],['Leaf','#3fa96e'],['Cocoa','#6b4a42']];
+const PAT=['Plain','Freckles','Patches','Belt','Stars'],EYE=['Sparkly','Tiny','Happy','Sleepy'],MOU=['Smile','Open','Kitty'];
+const HATS=[['none','No hat',0],['bow','Bow',0],['flower','Flowers',30],['party','Party hat',40],['beanie','Beanie',50],['farm','Farm hat',60],['straw','Strawberry',70],['wizard','Wizard hat',90],['crown','Crown',120]];
+const star=(x,y,r,f)=>`<path fill="${f}" d="M${[...Array(10)].map((_,i)=>{const q=i%2?r*.48:r,t=i*Math.PI/5-Math.PI/2;return (x+q*Math.cos(t)).toFixed(1)+' '+(y+q*Math.sin(t)).toFixed(1)}).join('L')}Z"/>`;
+const HAT={none:'',
+bow:'<g transform="translate(122 52) rotate(18)"><path d="M0 0C-12-20-32-18-30 0-32 18-12 20 0 0Z" fill="#ff4f86"/><path d="M0 0C12-20 32-18 30 0 32 18 12 20 0 0Z" fill="#e83270"/><circle r="7" fill="#ffa6c2"/></g>',
+flower:[[52,56,'#ffc53d'],[72,47,'#ff7350'],[93,44,'#fff'],[114,48,'#b57bea'],[132,58,'#ffc53d']].map(([x,y,c])=>`<g transform="translate(${x} ${y})" fill="${c}">${[0,72,144,216,288].map(r=>`<circle cy="-7" r="6" transform="rotate(${r})"/>`).join('')}<circle r="5" fill="#d9542b"/></g>`).join(''),
+party:'<path d="M64 50L92 0L118 50Q91 60 64 50Z" fill="#7a5be0"/><path d="M75 30L109 34L114 43L70 40Z" fill="#ffc53d"/><circle cx="92" cy="2" r="9" fill="#ff7fa8"/>',
+beanie:'<path d="M50 56C50 8 132 8 132 56Z" fill="#e5503f"/><path d="M70 24Q91 14 112 24L118 33Q91 24 64 33Z" fill="#fff"/><rect x="45" y="46" width="92" height="17" rx="8.500" fill="#fff0dc"/><circle cx="91" cy="14" r="11" fill="#fff0dc"/>',
+farm:'<ellipse cx="91" cy="52" rx="62" ry="13" fill="#e0ac3f"/><path d="M56 52C56 12 126 12 126 52Q91 62 56 52Z" fill="#f3c75c"/><path d="M56 52Q55 44 57 38 91 48 125 38 127 44 126 52 91 62 56 52Z" fill="#d2453b"/><path d="M44 54q12 6 24 7M112 61q14-2 26-7" stroke="#c08e2c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+straw:'<path d="M46 56C40 8 142 8 136 56Q91 70 46 56Z" fill="#ef3e4a"/><path d="M91 28L62 32 74 18 66 8 84 12 91-2 98 12 116 8 108 18 120 32Z" fill="#3fa34d"/><g fill="#ffe08a"><ellipse cx="64" cy="44" rx="2.500" ry="4"/><ellipse cx="84" cy="48" rx="2.500" ry="4"/><ellipse cx="104" cy="43" rx="2.500" ry="4"/><ellipse cx="121" cy="50" rx="2.500" ry="4"/></g>',
+wizard:`<path d="M58 50C80 30 76 8 108-10C104 12 118 32 128 50Z" fill="#33408f"/><ellipse cx="92" cy="52" rx="55" ry="10" fill="#26317a"/>${star(94,30,9,'#ffc53d')}${star(106,8,5,'#ffc53d')}`,
+crown:'<path d="M56 54L50 14 72 32 91 6 110 32 132 14 126 54Q91 64 56 54Z" fill="#ffc53d"/><path d="M56 54L54 42Q91 52 128 42L126 54Q91 64 56 54Z" fill="#e59b00"/><circle cx="91" cy="36" r="6" fill="#f0437a"/><circle cx="70" cy="40" r="4" fill="#38b6c4"/><circle cx="112" cy="40" r="4" fill="#38b6c4"/>'};
+let uid=0;
+const axo=a=>{const id='c'+uid++,b=BODY[a.body][1],g=GILL[a.gill][1],d=mix(b,'#5a2030',.18),l=mix(b,'#ffffff',.5),ink='#2f1a1d',mk=a.body==2?'#f3e6e2':mix(b,'#5a2a2a',.38),sn=mix(b,g,.62);
+const leg=(x,c)=>`<path d="M${x} 124v26" stroke="${c}" stroke-width="21"/><path d="M${x} 149v13" stroke="${mix(g,'#3a1d1d',.55)}" stroke-width="21"/><path d="M${x} 154v8" stroke="${c}" stroke-width="3"/>`;
+const pts=[[152,72],[178,62],[206,72],[228,94],[214,120],[184,102],[158,120],[190,136],[206,98]],hp=[[56,68],[70,56],[128,70],[134,96],[50,100]];
+const dots=(L,r)=>L.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${r+(r>4?i%3*3:0)}" ry="${r+(r>4?i%2*3:0)}" fill="${mk}"/>`).join('');
+const bp=[()=>'',()=>dots(pts,3),()=>dots(pts.filter((_,i)=>i%3!=2),10),()=>`<path d="M158 34q-12 62 0 124h30q-12-62 0-124Z" fill="${a.body==3?mk:mix(b,'#ffffff',.85)}"/>`,()=>pts.map(([x,y])=>star(x,y,8,a.body==3?mk:mix(b,'#ffffff',.75))).join('')][a.pat]();
+const hd=[()=>'',()=>dots(hp,3),()=>`<ellipse cx="119" cy="74" rx="19" ry="22" fill="${mk}"/>`,()=>'',()=>[[54,66],[131,98]].map(([x,y])=>star(x,y,7,a.body==3?mk:mix(b,'#ffffff',.75))).join('')][a.pat]();
+const eye=x=>[`<circle cx="${x}" cy="78" r="9" fill="${ink}"/><circle cx="${x+3}" cy="74" r="3.400" fill="#fff"/><circle cx="${x-3}" cy="82" r="1.700" fill="#fff"/>`,`<circle cx="${x}" cy="79" r="5" fill="${ink}"/>`,`<path d="M${x-8} 81q8-12 16 0" stroke="${ink}" stroke-width="4.500" fill="none" stroke-linecap="round"/>`,`<path d="M${x-8} 77q8 9 16 0" stroke="${ink}" stroke-width="4.500" fill="none" stroke-linecap="round"/>`][a.eye];
+const mo=[`<path d="M79 116q12 10 24 0" stroke="${ink}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`,`<path d="M80 114h22q-1 14-11 14t-11-14Z" fill="${ink}"/><path d="M85 124q6-5 12 0-2 4-6 4t-6-4Z" fill="#ff8fa9"/>`,`<path d="M79 116q12 10 24 0" stroke="${ink}" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M89 119q0 12 7 10t4-12Z" fill="#ff6f91"/>`][a.mou];
+return `<svg viewBox="0 -14 274 182" aria-hidden="true"><defs><clipPath id="${id}"><ellipse cx="178" cy="98" rx="70" ry="50"/></clipPath><clipPath id="${id}h"><ellipse cx="91" cy="88" rx="54" ry="44"/></clipPath></defs>
+<path d="M243 84c14 4 18-14 8-15s-8 15 4 14 12-8 11-12" stroke="${d}" stroke-width="6" fill="none" stroke-linecap="round"/>${leg(152,d)}${leg(222,d)}
+<g clip-path="url(#${id})"><path d="M90 30H260V160H90Z" fill="${b}"/>${bp}<path d="M100 116Q180 146 256 104V160H100Z" fill="${d}" opacity=".7"/></g>${leg(134,b)}${leg(204,b)}
+<path d="M44 70Q26 40 38 22 66 26 82 50Z" fill="${b}"/><path d="M48 62Q37 42 43 32 60 37 70 51Z" fill="${sn}"/><path d="M138 70Q156 40 144 22 116 26 100 50Z" fill="${b}"/><path d="M134 62Q145 42 139 32 122 37 112 51Z" fill="${sn}"/>
+<g clip-path="url(#${id}h)"><path d="M30 40H150V136H30Z" fill="${b}"/>${hd}<path d="M34 106Q91 142 148 106V140H34Z" fill="${d}" opacity=".6"/></g><path d="M52 66Q62 54 76 50" stroke="${l}" stroke-width="6" stroke-linecap="round" fill="none"/>
+<ellipse cx="52" cy="98" rx="9" ry="6" fill="${g}" opacity=".4"/><ellipse cx="130" cy="98" rx="9" ry="6" fill="${g}" opacity=".4"/>${eye(64)}${eye(118)}<ellipse cx="91" cy="99" rx="21" ry="14.500" fill="${sn}"/><path d="M75 93Q82 87 94 88" stroke="${mix(sn,'#ffffff',.5)}" stroke-width="3.500" stroke-linecap="round" fill="none"/><ellipse cx="83" cy="100" rx="3.600" ry="5" fill="${mix(sn,ink,.65)}"/><ellipse cx="99" cy="100" rx="3.600" ry="5" fill="${mix(sn,ink,.65)}"/>${mo}${HAT[a.hat]||''}</svg>`};
+// decorations: id, name, price, left%, width%, bottom%, art
+const DEC=[['plant','Sunflowers',0,2,13,2,'<svg viewBox="0 0 100 130"><path d="M32 128V46M70 128V70" stroke="#2f7d3b" stroke-width="7"/><path d="M32 104Q8 100 8 82 30 84 32 104ZM70 116Q94 112 94 94 72 98 70 116Z" fill="#3f9b4a"/>'+[[32,34,1],[70,60,.8]].map(([x,y,s])=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+[...Array(10)].map((_,i)=>'<ellipse cy="-22" rx="7" ry="12" fill="#ffc53d" transform="rotate('+i*36+')"/>').join('')+'<circle r="15" fill="#7a4a24"/></g>').join('')+'</svg>'],
+['apples','Apple basket',20,46,12,2,'<svg viewBox="0 0 100 100"><g fill="#e5402f"><circle cx="30" cy="40" r="15"/><circle cx="54" cy="32" r="16"/><circle cx="76" cy="42" r="14"/></g><path d="M54 18q2-8 10-9M30 26q0-6 6-9" stroke="#2f7d3b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M8 46H94L82 96H20Z" fill="#c98b4a"/><path d="M12 60H90M16 78H86" stroke="#9c6330" stroke-width="5"/></svg>'],
+['hay','Hay bales',50,72,24,1,'<svg viewBox="0 0 170 120"><g fill="#f0c04f"><rect x="4" y="62" width="80" height="56" rx="8"/><rect x="88" y="62" width="80" height="56" rx="8"/><rect x="44" y="6" width="80" height="56" rx="8"/></g><path d="M24 62v56M62 62v56M108 62v56M148 62v56M64 6v56M104 6v56" stroke="#b9822a" stroke-width="5"/><path d="M12 82h8M72 96h8M96 84h8M130 100h10M76 26h12M84 44h10" stroke="#fbe29a" stroke-width="4" stroke-linecap="round"/></svg>'],
+['trough','Yummy trough',70,22,20,1,'<svg viewBox="0 0 160 90"><path d="M16 36Q30 12 50 26 66 4 86 24 108 8 122 26 142 20 146 38Z" fill="#f5a300"/><circle cx="56" cy="26" r="9" fill="#e5402f"/><circle cx="104" cy="24" r="9" fill="#6bb24f"/><path d="M4 34H156L140 78H20Z" fill="#9c6330"/><path d="M4 34H156L152 46H8Z" fill="#c98b4a"/><path d="M34 78v10M126 78v10" stroke="#7a4a24" stroke-width="10"/></svg>'],
+['banner','Paper flags',60,0,100,86,'<svg viewBox="0 0 800 70"><path d="M0 6Q400 34 800 6" stroke="#fff" stroke-width="3" fill="none"/>'+[...Array(12)].map((_,i)=>`<g transform="translate(${18+i*65} ${10+Math.sin((i+.5)/12*3.14)*12})"><path d="M0 0H52V38L43 46 34 38 26 46 17 38 9 46 0 38Z" fill="${['#f0437a','#ffc53d','#7a5be0','#ff7350'][i%4]}"/><circle cx="26" cy="18" r="8" fill="#bfe6f7"/><circle cx="10" cy="10" r="3" fill="#bfe6f7"/><circle cx="42" cy="10" r="3" fill="#bfe6f7"/></g>`).join('')+'</svg>'],
+['barn','Big red barn',100,3,32,58,'<svg viewBox="0 0 200 160"><path d="M20 160V70L56 26 100 6 144 26 180 70V160Z" fill="#cf3b30"/><path d="M8 78L50 22 100 0 150 22 192 78" stroke="#7e211c" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M66 160V96H134V160Z" fill="#7e211c"/><path d="M66 160V96H134V160ZM66 96L134 160M134 96L66 160" stroke="#fff6e6" stroke-width="6" fill="none"/><rect x="82" y="40" width="36" height="30" fill="#ffd97a" stroke="#fff6e6" stroke-width="6"/></svg>'],
+['balloon','Pig balloon',140,70,17,68,'<svg viewBox="0 0 120 170"><path d="M22 34L20 6 46 16ZM98 34L100 6 74 16Z" fill="#f58aa5"/><path d="M60 8C16 8 4 44 10 66 18 96 44 106 48 122H72C76 106 102 96 110 66 116 44 104 8 60 8Z" fill="#ffb3c5"/><circle cx="40" cy="48" r="5" fill="#3c1f1c"/><circle cx="80" cy="48" r="5" fill="#3c1f1c"/><ellipse cx="60" cy="68" rx="19" ry="13" fill="#f07c9b"/><circle cx="53" cy="68" r="3.500" fill="#8e2f45"/><circle cx="67" cy="68" r="3.500" fill="#8e2f45"/><path d="M50 122L46 140M70 122L74 140" stroke="#7a4a24" stroke-width="3"/><rect x="40" y="138" width="40" height="26" rx="6" fill="#b56a35"/></svg>']];
+const FACTS=["A mama pig is a sow, a papa pig is a boar, and a baby is a piglet.","Pigs can hardly sweat, so they roll in mud to cool off.","Mud works like sunscreen for a pig. It helps protect its skin from sunburn.","Pigs are cleaner than people think. Given enough room, they keep their potty spot far from their bed.","A pig's nose is so good that it can sniff out food buried underground.","People have used pigs to find truffles, a fancy mushroom that grows under the soil.","Digging with a snout has a name: rooting.","Pigs are clever. They can learn their names and do tricks.","Scientists once taught pigs to play a simple video game by moving a joystick with their snouts!","Mama pigs grunt in a special rhythm while their piglets drink milk. It's a bit like singing.","Each piglet usually picks its own milk spot and goes back to it again and again.","A mama pig often has ten or more piglets at once.","Piglets can stand and walk very soon after they're born.","Before her babies arrive, a mama pig builds a nest from things like straw, sticks and leaves.","Pigs are omnivores. They eat plants and animals, just like many people do.","A pig has four toes on each foot, but it walks mostly on the middle two.","Pigs love to sleep snuggled up next to each other.","Pigs wag their tails, often when they're having a good time.","National Pig Day is March 1.","The pig is one of the 12 animals of the Chinese zodiac. The next Year of the Pig starts in 2031.","A group of wild pigs is called a sounder.","Farm pigs come from wild boars that people began keeping about 9,000 years ago.","Pigs can swim! In the Bahamas, there's a beach famous for its swimming pigs.","The smallest wild pig is the pygmy hog. It's only about 10 inches tall.","A grown-up farm pig can weigh more than 500 pounds.","The heaviest pig on record was Big Bill, who weighed 2,552 pounds. That's as much as a small car!","Pigs can sprint about 11 miles an hour.","Pigs talk with lots of different grunts, squeals and oinks.","Baby wild boars have stripes that help them hide in the forest.","Kunekune pigs come from New Zealand. Their name means fat and round in the Maori language.","Mangalica pigs have curly, woolly coats, a bit like sheep."];
+const LES=[
+{t:'Meet the pig',c:'#ff8fa9',r:["Pigs are mammals, like dogs, whales and you. They have hair and drink milk as babies.","A mama is a sow, a papa is a boar, and the babies are piglets.","Pigs walk on their tiptoes! They have four toes on each foot, but mostly use the middle two."],
+q:[["What kind of animal is a pig?","A mammal","A reptile","A bird"],["What is a mama pig called?","A sow","A hen","A mare"],["How many toes are on each foot?","Four","One","Seven"]]},
+{t:'Super snouts',c:'#ffc53d',r:["A pig's snout is like a nose and a shovel in one tool.","Pigs use it to dig for snacks in the dirt. That's called rooting.","They have an amazing sense of smell. They can even find food hidden underground."],
+q:[["What is digging with a snout called?","Rooting","Tooting","Surfing"],["What is a snout like?","A nose and a shovel","A pair of glasses","An umbrella"],["Which sense is a pig's superpower?","Smell","Taste in music","Seeing in color"]]},
+{t:'Why mud?',c:'#c99a6b',r:["When you're hot, you sweat. Pigs can hardly sweat at all.","So they use mud! It works like air conditioning for their skin.","Mud also helps stop sunburn and pesky bugs. It's sunscreen and bug spray together."],
+q:[["Why do pigs roll in mud?","To cool off","To look scary","To hide snacks"],["What can pigs hardly do?","Sweat","Walk","Smell"],["What else does mud help stop?","Sunburn","Hiccups","Bedtime"]]},
+{t:'Pig families',c:'#a5e6c0',r:["A mama pig builds a cozy nest before her babies are born.","She often has ten or more piglets at once. That's a whole soccer team!","Pigs like company. They snuggle together when they sleep."],
+q:[["What does a mama pig build?","A nest","A sandcastle","A web"],["How many piglets can come at once?","Ten or more","Always one","One hundred"],["How do pigs like to sleep?","Snuggled together","Hanging upside down","Standing on one leg"]]},
+{t:'Clever and kind',c:'#9bd4f5',r:["Pigs can learn their names, do tricks and solve puzzles.","They get bored, so good farmers give them toys and things to explore.","Pigs need fresh water, shade, healthy food and pig friends."],
+q:[["What can pigs learn?","Tricks","How to fly","How to drive"],["What helps a bored pig?","Toys to explore","A math test","An empty room"],["What do pigs need on a hot day?","Shade and water","A wool sweater","Hot soup"]]}];
+const day=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const KEY='gabriel-oinks-1',MAX=12,LOW=25,fresh=()=>({name:'',body:0,gill:0,pat:0,eye:0,mou:0,hat:'none'});
+let S={coins:30,pets:[],sel:0,own:['none','bow'],dec:{plant:1},clean:80,t:Date.now(),visit:'',factDay:'',facts:0,badges:[],cert:0,view:'build',draft:fresh(),edit:null,n:1};
+const load=d=>{if(d&&Array.isArray(d.pets))S={...S,...d}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
+const coin=n=>{S.coins+=n;$('#coins').textContent=S.coins};
+const drift=()=>{const h=Math.max(0,(Date.now()-S.t)/36e5);S.t=Date.now();const f=(v,k)=>Math.max(Math.min(v,LOW),v-h*k);S.pets.forEach(p=>{p.food=f(p.food,8);p.fun=f(p.fun,7)});if(S.pets.length)S.clean=f(S.clean,4)};
+const ask=(h,p,b)=>{const d=$('#dlg');d.innerHTML=`<h2>${h}</h2><p>${p}</p><div class="row">${b}</div>`;if(!d.open)d.showModal()};
+const ICON={tank:'<path d="M3 11l3-5 6-3 6 3 3 5M5 9v12h14V9M9 21v-7h6v7"/>',build:'<path d="M14 5l5 5L9 20H4v-5zM12 7l5 5"/>',school:'<path d="M2 9l10-5 10 5-10 5zM6 11v5q6 4 12 0v-5M22 9v6"/>',shop:'<path d="M4 8h16l-1 13H5zM8 8q0-5 4-5t4 5"/>'};
+const nav=()=>$('#nav').innerHTML=[['tank','Farm'],['build','Build'],['school','School'],['shop','Shop']].map(([k,n])=>`<button data-go="${k}" aria-current="${S.view==k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}</button>`).join('');
+const go=v=>{S.view=v;document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id==v));nav();({tank,build,school,shop})[v]();if(v!='tank')$('#'+v).scrollTop=0;save()};
+const BG=`<svg class="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="wg" x2="0" y2="1"><stop stop-color="#74c6f2"/><stop offset="1" stop-color="#dff4fb"/></linearGradient><linearGradient id="gg" x2="0" y2="1"><stop stop-color="#9bd36a"/><stop offset="1" stop-color="#5fae4d"/></linearGradient></defs><path fill="url(#wg)" d="M0 0H800V260H0Z"/><circle cx="262" cy="74" r="34" fill="#ffd54a"/><g fill="#fff" opacity=".9"><path d="M400 96q4-26 30-22 14-22 38-8 30-4 28 30ZM90 120q4-20 24-18 14-20 34-6 24-2 22 24ZM610 62q4-20 24-18 14-20 34-6 24-2 22 24Z"/></g><path d="M0 214Q130 130 290 196T560 176 800 190V320H0Z" fill="#a9d98a"/><path d="M0 238Q200 176 420 226T800 214V340H0Z" fill="#86c765"/><path fill="url(#gg)" d="M0 256Q220 226 440 246T800 240V600H0Z"/><g stroke="#fff6e6" stroke-width="8" stroke-linecap="round"><path d="M-10 238Q220 208 440 228T810 222M-10 258Q220 228 440 248T810 242" fill="none" stroke-width="6"/>${[20,90,160,230,300,370,440,510,580,650,720,790].map(x=>{const y=x<440?250-24*Math.sin(x/440*Math.PI*.75):240;return `<path d="M${x} ${y-24}v40"/>`}).join('')}</g><path d="M292 452Q300 404 392 410 470 392 540 420 610 440 570 484 520 520 420 508 300 512 292 452Z" fill="#6d452c"/><path d="M312 454Q322 418 396 422 470 404 530 430 584 446 552 474 506 502 420 492 318 494 312 454Z" fill="#8a5a39"/><path d="M350 446q30-14 66-8M450 474q34 6 62-8" stroke="#b98560" stroke-width="6" stroke-linecap="round" fill="none"/><g stroke="#4c9640" stroke-width="5" stroke-linecap="round" fill="none"><path d="M200 330l-6-14M206 330v-16M212 330l6-14M600 350l-6-14M606 350v-16M612 350l6-14M240 560l-6-14M246 560v-16M252 560l6-14M650 540l-6-14M656 540v-16M662 540l6-14M430 330l-6-14M436 330v-16M442 330l6-14"/></g><g fill="#fff"><circle cx="270" cy="380" r="5"/><circle cx="560" cy="360" r="5"/><circle cx="210" cy="480" r="5"/><circle cx="620" cy="560" r="5"/></g></svg>`;
+const mood=p=>p.food<45?'is ready for a snack':p.fun<45?'wants to play':S.clean<45?'would love a mud bath':p.food>75&&p.fun>75?'is super happy':'is feeling good';
+const card=()=>{const p=S.pets[S.sel];$('#card').hidden=!p;$('#murk')&&($('#murk').style.opacity=Math.max(0,(60-S.clean)/140));if(!p)return;
+$('#card').innerHTML=`<div><div class="who"><div><h3>${esc(p.name)}</h3><p>${mood(p)}</p></div><button class="link" data-edit>Change look</button></div>${S.pets.length>1?'<div class="all"><button class="link" data-all="food">Feed everyone</button><button class="link" data-all="fun">Play with everyone</button></div>':''}<div class="care">${[['feed','Feed',p.food],['play','Play',p.fun],['clean','Mud bath',S.clean]].map(([k,n,v])=>`<button data-care="${k}" aria-label="${n}, ${Math.round(v)} percent">${n}<span class="bar"><i style="width:${v}%"></i></span></button>`).join('')}</div></div>`};
+const swim=(e,i)=>{const w=$('#water'),W=w.clientWidth-e.offsetWidth,H=w.clientHeight-e.offsetHeight;if(W<=0)return;const n=S.pets.length,o=parseFloat(e.style.left)||0,x=W*((i*.618+Math.random()*.5)%1),row=H*(.27+.7*(i+.5)/n),y=Math.max(4,Math.min(H-4,row+(Math.random()-.5)*24));e.classList.toggle('flip',x>o);e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=Math.round(y)+1};
+const tank=()=>{drift();if(S.sel>=S.pets.length)S.sel=0;
+$('#water').innerHTML=BG+DEC.filter(d=>S.dec[d[0]]).map(d=>`<div class="deco" style="left:${d[3]}%;width:${d[4]}%;bottom:${d[5]}%">${d[6]}</div>`).join('')+[].map((l,i)=>`<i class="bub" style="left:${l}%;width:${9+i%3*5}px;height:${9+i%3*5}px;animation-duration:${9+i*2}s;animation-delay:${-i*3}s"></i>`).join('')+'<div id="murk"></div>'+S.pets.map((p,i)=>`<button class="ax${i==S.sel?' sel':''}" data-pet="${i}" aria-label="${esc(p.name)}"><span class="f">${axo(p)}</span><b>${esc(p.name)}</b></button>`).join('')+(S.pets.length?'':'<div id="empty"><h2>Your farm is ready</h2><button class="btn" data-go="build">Build an Oink</button></div>');
+card();document.querySelectorAll('.ax').forEach((e,i)=>{e.style.transition='none';swim(e,i);e.offsetWidth;e.style.transition=''})};
+setInterval(()=>{if(S.view!='tank'||document.hidden)return;const e=pick([...document.querySelectorAll('.ax')]);if(e)swim(e,+e.dataset.pet)},2600);
+setInterval(()=>{if(S.view=='tank'&&!document.hidden){drift();card();save()}},60000);
+const FX={feed:'<svg viewBox="0 0 40 40"><path d="M20 12C8 4 2 16 7 27 12 38 17 35 20 34 23 35 28 38 33 27 38 16 32 4 20 12Z" fill="#e5402f"/><path d="M20 12q0-7 6-9" stroke="#2f7d3b" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',play:'<svg viewBox="0 0 40 40"><path d="M20 35C-6 16 8 0 20 12 32 0 46 16 20 35Z" fill="#ff4f86"/></svg>',clean:'<svg viewBox="0 0 40 40"><path d="M20 4C24 14 34 18 33 27 32 36 8 36 7 27 6 18 16 14 20 4Z" fill="#7a4a2c"/><path d="M14 26q1-5 5-8" stroke="#b98560" stroke-width="3" stroke-linecap="round" fill="none"/></svg>'};
+const care=k=>{const p=S.pets[S.sel],e=document.querySelector(`.ax[data-pet="${S.sel}"]`),old=k=='clean'?S.clean:p[k=='feed'?'food':'fun'];
+if(old>=95){toast(k=='feed'?p.name+' is stuffed. Try again later!':k=='play'?p.name+' is all played out for now.':'The mud is perfect already.');return}
+const v=Math.min(100,old+30);if(k=='clean')S.clean=v;else p[k=='feed'?'food':'fun']=v;coin(3);card();save();
+const w=$('#water'),r=e.getBoundingClientRect(),q=w.getBoundingClientRect();if(k!='clean'){e.classList.remove('hop');e.offsetWidth;e.classList.add('hop')}
+for(let i=0;i<(k=='clean'?9:4);i++){const f=document.createElement('div');f.className='fx';f.innerHTML=FX[k];f.style.cssText=`left:${k=='clean'?Math.random()*q.width:r.left-q.left+r.width*(.15+i*.18)}px;top:${k=='clean'?q.height*Math.random():r.top-q.top+20}px;--a:${k=='feed'?-90:30}px;--b:${k=='feed'?20:-80}px;animation-delay:${i*.09}s`;w.append(f);setTimeout(()=>f.remove(),2300)}};
+const all=k=>{const L=S.pets.filter(p=>p[k]<95);if(!L.length){toast(k=='food'?'Everyone is stuffed. Try again later!':'Everyone is all played out for now.');return}L.forEach(p=>p[k]=Math.min(100,p[k]+30));coin(3*L.length);card();save();const w=$('#water'),q=w.getBoundingClientRect();document.querySelectorAll('.ax').forEach((e,i)=>{if(!L.includes(S.pets[i]))return;e.classList.remove('hop');e.offsetWidth;e.classList.add('hop');const r=e.getBoundingClientRect(),f=document.createElement('div');f.className='fx';f.innerHTML=FX[k=='food'?'feed':'play'];f.style.cssText=`left:${r.left-q.left+r.width*.4}px;top:${r.top-q.top+10}px;--a:${k=='food'?-80:20}px;--b:${k=='food'?15:-60}px`;w.append(f);setTimeout(()=>f.remove(),1500)})};
+const opts=()=>{const a=S.draft,sw=(k,L,c)=>`<div class="sw">${L.map((o,i)=>c?`<button class="c" style="background:${o[1]}" aria-label="${o[0]}" aria-pressed="${a[k]==i}" data-set="${k}" data-v="${i}"></button>`:`<button aria-pressed="${a[k]==i}" data-set="${k}" data-v="${i}">${o}</button>`).join('')}</div>`;
+$('#pv').innerHTML=axo(a);$('#opts').innerHTML=`<h3>Body color</h3>${sw('body',BODY,1)}<h3>Snout color</h3>${sw('gill',GILL,1)}<h3>Pattern</h3>${sw('pat',PAT)}<h3>Eyes</h3>${sw('eye',EYE)}<h3>Mouth</h3>${sw('mou',MOU)}<h3>Hat</h3><div class="sw">${HATS.filter(h=>S.own.includes(h[0])).map(h=>`<button aria-pressed="${a.hat==h[0]}" data-set="hat" data-v="${h[0]}">${h[1]}</button>`).join('')}<button data-go="shop">More hats</button></div>`};
+const build=()=>{const ed=S.edit!=null&&S.pets[S.edit],full=!ed&&S.pets.length>=MAX;
+$('#bt').innerHTML=`<h2>${ed?'Change '+esc(ed.name):S.pets.length?'Build another Oink':'Build your first Oink'}</h2><button class="btn b" data-mix>Surprise me</button>`;
+$('#nm').value=S.draft.name;opts();
+$('#bs').innerHTML=ed?'<button class="btn" data-keep>Save changes</button><button class="btn b" data-cancel>Cancel</button><button class="btn b" data-bye>Say goodbye</button>':full?`<p>Your farm is full with ${MAX} Oinks. You can change any of them from the farm.</p>`:`<button class="btn" data-hatch>Add to my farm</button>`};
+const badge=(c,on)=>`<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M17 38L11 64 23 58 30 65 37 58 49 64 43 38Z" fill="${on?'#f0437a':'#ecdcdc'}"/><circle cx="30" cy="27" r="25" fill="${on?c:'#ecdcdc'}"/><circle cx="30" cy="27" r="19" fill="#fff" opacity=".5"/>${star(30,27,13,on?'#3c1f1c':'#cdb5b5')}</svg>`;
+let L=null;
+const school=()=>{const el=$('#school .in');if(L){lesson(el);return}const got=S.factDay==day();
+el.innerHTML=`<h2>Oink school</h2><div class="fact"><h3>Fact of the day</h3>${got?`<p>${FACTS[(S.facts-1)%FACTS.length]}</p><span>A new one tomorrow.</span>`:'<p>There\'s a new fact waiting for you.</p><button class="btn" data-fact>Open it</button>'}</div>
+<h2>Lessons</h2><div class="ls">${LES.map((l,i)=>`<button data-les="${i}">${badge(l.c,S.badges.includes(i))}<div><h3>${l.t}</h3><span>${S.badges.includes(i)?'Badge earned. Play again?':'Read, then take the quiz for 40 coins'}</span></div></button>`).join('')}</div>${S.cert?'<div class="row" style="margin-bottom:28px"><button class="btn" data-cert>See my certificate</button></div>':''}
+<h2>My fact book</h2><p>${Math.min(S.facts,FACTS.length)} of ${FACTS.length} facts collected</p><ul class="book">${FACTS.slice(0,S.facts).reverse().map(f=>`<li>${f}</li>`).join('')}</ul>`};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const lesson=el=>{const l=LES[L.i];if(L.p<l.r.length){el.innerHTML=`<h2>${l.t}</h2><div id="q"><b>${L.p+1} of ${l.r.length}</b><p>${l.r[L.p]}</p><div class="row"><button class="btn" data-next>${L.p==l.r.length-1?'Start the quiz':'Next'}</button><button class="btn b" data-quit>Leave</button></div></div>`;return}
+const q=l.q[L.todo[0]];if(!L.o)L.o=shuf(q.slice(1));el.innerHTML=`<h2>${l.t}</h2><div id="q"><b>${L.todo.length} to go</b><p>${q[0]}</p><div class="ans">${L.o.map((o,i)=>`<button data-ans="${i}" ${L.a!=null?'disabled':''} class="${L.a==null?'':o==q[1]?'ok':i==L.a?'no':''}">${o}</button>`).join('')}</div>${L.a==null?'':`<h3 role="status">${L.o[L.a]==q[1]?'Yes!':'Good try. The answer is '+q[1].toLowerCase().replace('mexico','Mexico')+'. We\'ll come back to this one.'}</h3><div class="row" style="margin-top:14px"><button class="btn" data-next>Next</button></div>`}</div>`};
+const cert=()=>ask('Certified Pig Expert',`${badge('#ffc53d',1).replace('<svg','<svg style="width:110px;display:block;margin:0 auto 12px"')}This certificate goes to <b>Gabriel</b> for finishing all ${LES.length} lessons at Oink school.`,'<button class="btn" data-close>Hooray!</button>');
+const next=()=>{const l=LES[L.i];if(L.p<l.r.length)L.p++;else{const q=L.todo.shift();if(L.o[L.a]!=l.q[q][1])L.todo.push(q);L.o=L.a=null;if(!L.todo.length){const i=L.i,first=!S.badges.includes(i);L=null;coin(first?40:5);if(first)S.badges.push(i);if(S.badges.length==LES.length&&!S.cert){S.cert=1;coin(100);cert()}else toast(first?'You earned a badge and 40 coins!':'Nice work! 5 coins.');save()}}school();$('#school').scrollTop=0};
+const shop=()=>{const btn=(k,p,own,on)=>own?(on==null?'<span>Yours. Wear it in Build.</span>':`<button class="btn b" data-tog="${k}">${on?'Put away':'Put on farm'}</button>`):`<button class="btn" data-buy="${k}" ${S.coins<p?'disabled':''} aria-label="Buy for ${p} coins"><span class="price"><i></i>${p}</span></button>`;
+$('#shop .in').innerHTML=`<h2>Shop</h2><p>Earn coins by caring for your Oinks and passing quizzes.</p><h3 style="margin-top:22px">For the farm</h3><div class="shop">${DEC.map(d=>`<div>${d[6]}<span>${d[1]}</span>${btn(d[0],d[2],d[0] in S.dec,S.dec[d[0]]||0)}</div>`).join('')}</div><h3>Hats</h3><div class="shop">${HATS.slice(2).map(h=>`<div><svg viewBox="30 -16 122 84" aria-hidden="true">${HAT[h[0]]}</svg><span>${h[1]}</span>${btn(h[0],h[2],S.own.includes(h[0]))}</div>`).join('')}</div>`};
+const NAMES=['Hamlet','Truffles','Biscuit','Peanut','Waffles','Nugget','Tater','Rosie','Pancake','Turnip','Pumpkin','Bubba','Pickles','Clover','Sir Oinks','Muffin'];
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+if(d.go){if(d.go=='build'&&S.view!='build'&&S.edit!=null&&S.view!='shop'){S.edit=null;S.draft=fresh()}L=null;go(d.go)}
+else if(d.pet){S.sel=+d.pet;document.querySelectorAll('.ax').forEach((x,i)=>x.classList.toggle('sel',i==S.sel));card();save()}
+else if(d.care)care(d.care);else if(d.all)all(d.all);
+else if('edit' in d){S.edit=S.sel;S.draft={...fresh(),...S.pets[S.sel]};go('build')}
+else if(d.set){S.draft[d.set]=d.set=='hat'?d.v:+d.v;const y=$('#build').scrollTop;opts();$('#build').scrollTop=y;document.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`).focus({preventScroll:true});save()}
+else if('mix' in d){const n=S.draft.name||pick(NAMES.filter(x=>!S.pets.some(p=>p.name==x)));S.draft={...S.draft,name:n,body:Math.random()*BODY.length|0,gill:Math.random()*GILL.length|0,pat:Math.random()*PAT.length|0,eye:Math.random()*EYE.length|0,mou:Math.random()*MOU.length|0,hat:pick(S.own)};$('#nm').value=n;opts();save()}
+else if('hatch' in d||'keep' in d){const n=S.draft.name.trim();if(!n){toast('Give your Oink a name first.');$('#nm').focus();return}drift();S.draft.name=n;if('keep' in d){S.pets[S.edit]={...S.pets[S.edit],...S.draft};S.sel=S.edit}else{S.pets.push({...S.draft,id:S.n++,food:60,fun:60});S.sel=S.pets.length-1;coin(10);toast(`Welcome, ${n}! Here are 10 coins.`)}S.edit=null;S.draft=fresh();go('tank')}
+else if('cancel' in d){S.edit=null;S.draft=fresh();go('tank')}
+else if('bye' in d)ask(`Say goodbye to ${esc(S.pets[S.edit].name)}?`,'They\'ll move to a cozy farm down the road with lots of friends. You can\'t undo this.','<button class="btn" data-close>Keep them</button><button class="btn b" data-gone>Say goodbye</button>');
+else if('gone' in d){S.pets.splice(S.edit,1);S.edit=null;S.sel=0;S.draft=fresh();$('#dlg').close();go('tank')}
+else if('close' in d)$('#dlg').close();
+else if('cert' in d)cert();
+else if('fact' in d){S.factDay=day();S.facts++;coin(5);save();school()}
+else if(d.les){const i=+d.les;L={i,p:0,todo:shuf(LES[i].q.map((_,j)=>j)),o:null,a:null};school();$('#school').scrollTop=0}
+else if('next' in d)next();else if('quit' in d){L=null;school()}
+else if(d.ans){L.a=+d.ans;school()}
+else if(d.buy){const D=DEC.find(x=>x[0]==d.buy),h=HATS.find(x=>x[0]==d.buy),p=(D||h)[2];if(S.coins<p)return;coin(-p);if(D)S.dec[D[0]]=1;else S.own.push(h[0]);toast(D?`${D[1]} is on your farm!`:`${h[1]} is yours. Try it on in Build.`);save();shop()}
+else if(d.tog){S.dec[d.tog]=S.dec[d.tog]?0:1;save();shop()}});
+$('#nm').addEventListener('input',e=>{S.draft.name=e.target.value;save()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hello();if(S.view=='tank'){drift();card()}}else save()});
+const hello=()=>{if(S.visit!=day()){const back=S.visit;S.visit=day();coin(10);if(back&&S.pets.length)toast(`${pick(S.pets).name} is so happy to see you! 10 coins.`);save()}};
+const hot=window.claude?.hot;hot?.snapshot(()=>S);
+const start=d=>{load(d);coin(0);hello();go(S.view)};
+hot?.ready?hot.ready(start):start(hot?.data);
+window.axoIcon=()=>axo({...fresh(),hat:'none'});
+}</script></body></html>
